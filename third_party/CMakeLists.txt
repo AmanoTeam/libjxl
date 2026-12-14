@@ -46,6 +46,7 @@ else()
   endif()  # JPEGXL_DEP_LICENSE_DIR
 endif()
 
+if (JPEGXL_ENABLE_BROTLI)
 # brotli
 if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/brotli/c/include/brotli/decode.h" OR
     JPEGXL_FORCE_SYSTEM_BROTLI)
@@ -94,6 +95,13 @@ else()
       endif()
     endif()
   endif()  # APPLE
+endif()
+else()
+  foreach(BROTLI_TARGET brotlicommon brotlidec brotlienc)
+    if (NOT TARGET ${BROTLI_TARGET})
+      add_library(${BROTLI_TARGET} INTERFACE)
+    endif()
+  endforeach()
 endif()
 
 # *cms

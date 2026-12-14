@@ -27,14 +27,17 @@ set(JPEGXL_DEC_INTERNAL_LIBS
   ${ATOMICS_LIBRARIES}
 )
 
-if (JPEGXL_ENABLE_TRANSCODE_JPEG OR JPEGXL_ENABLE_BOXES)
+if (JPEGXL_ENABLE_BROTLI AND (JPEGXL_ENABLE_TRANSCODE_JPEG OR JPEGXL_ENABLE_BOXES))
 list(APPEND JPEGXL_DEC_INTERNAL_LIBS brotlidec brotlicommon)
 endif()
 
 set(JPEGXL_INTERNAL_LIBS
   ${JPEGXL_DEC_INTERNAL_LIBS}
-  brotlienc
 )
+
+if (JPEGXL_ENABLE_BROTLI)
+  list(APPEND JPEGXL_INTERNAL_LIBS brotlienc)
+endif()
 
 if (JPEGXL_ENABLE_TRANSCODE_JPEG)
   list(APPEND JPEGXL_INTERNAL_FLAGS -DJPEGXL_ENABLE_TRANSCODE_JPEG=1)
@@ -122,6 +125,7 @@ target_compile_definitions(jxl_dec-obj PUBLIC
 )
 target_link_libraries(jxl_dec-obj PUBLIC jxl_base)
 
+if (JPEGXL_ENABLE_BROTLI)
 # Object library. This is used to hold the set of objects and properties.
 add_library(jxl_enc-obj OBJECT ${JPEGXL_INTERNAL_ENC_SOURCES})
 target_compile_options(jxl_enc-obj PRIVATE ${JPEGXL_INTERNAL_FLAGS})
@@ -136,6 +140,7 @@ target_compile_definitions(jxl_enc-obj PUBLIC
   ${OBJ_COMPILE_DEFINITIONS}
 )
 target_link_libraries(jxl_enc-obj PUBLIC jxl_base)
+endif()
 
 set_target_properties(jxl_dec-obj PROPERTIES
   CXX_VISIBILITY_PRESET hidden
@@ -143,11 +148,13 @@ set_target_properties(jxl_dec-obj PROPERTIES
   DEFINE_SYMBOL JXL_INTERNAL_LIBRARY_BUILD
 )
 
+if (JPEGXL_ENABLE_BROTLI)
 set_target_properties(jxl_enc-obj PROPERTIES
   CXX_VISIBILITY_PRESET hidden
   VISIBILITY_INLINES_HIDDEN 1
   DEFINE_SYMBOL JXL_INTERNAL_LIBRARY_BUILD
 )
+endif()
 
 # Private static library. This exposes all the internal functions and is used
 # for tests.
@@ -163,9 +170,12 @@ target_link_libraries(jxl_dec-internal PUBLIC
 
 # The list of objects in the static and shared libraries.
 set(JPEGXL_INTERNAL_OBJECTS
-  $<TARGET_OBJECTS:jxl_enc-obj>
   $<TARGET_OBJECTS:jxl_dec-obj>
 )
+
+if (JPEGXL_ENABLE_BROTLI)
+  list(APPEND JPEGXL_INTERNAL_OBJECTS $<TARGET_OBJECTS:jxl_enc-obj>)
+endif()
 
 # Private static library. This exposes all the internal functions and is used
 # for tests.
@@ -274,7 +284,11 @@ install(TARGETS jxl
 
 # Add a pkg-config file for libjxl.
 set(JPEGXL_LIBRARY_REQUIRES
-    "libhwy libbrotlienc libbrotlidec libjxl_cms")
+    "libhwy libjxl_cms")
+if (JPEGXL_ENABLE_BROTLI)
+  set(JPEGXL_LIBRARY_REQUIRES
+      "libhwy libbrotlienc libbrotlidec libjxl_cms")
+endif()
 
 # MSVCRT bundles math functions so no explicit libm dependency is required
 if (BUILD_SHARED_LIBS)

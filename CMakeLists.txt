@@ -175,6 +175,12 @@ set(JPEGXL_ENABLE_BOXES true CACHE BOOL
     "Builds in support for decoding boxes in JXL files,\
  disabling it makes the decoder reject JXL_DEC_BOX events,\
  (default enabled).")
+set(JPEGXL_ENABLE_BROTLI true CACHE BOOL
+    "Build with Brotli support for boxes and JPEG transcoding.")
+if (NOT JPEGXL_ENABLE_BROTLI)
+  set(JPEGXL_ENABLE_TRANSCODE_JPEG false)
+  set(JPEGXL_ENABLE_BOXES false)
+endif()
 set(JPEGXL_STATIC false CACHE BOOL
     "Build tools as static binaries.")
 set(JPEGXL_WARNINGS_AS_ERRORS false CACHE BOOL
